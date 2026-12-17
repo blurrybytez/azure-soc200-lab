@@ -22,8 +22,11 @@ if [ "$(vm_power "$vm")" != "VM running" ]; then
   exit 1
 fi
 
-ip="$(vm_public_ip "$vm")"
+ip="$(vm_connect_ip "$vm")"
 user="${LAB_ADMIN_USER:-$("$TF" -chdir="$REPO_DIR/infra" output -raw admin_username 2>/dev/null || echo socadmin)}"
 echo "Conectando a $vm ($ip) como $user..." >&2
+if [ "$vm" = "soc200-ubuntu" ]; then
+  echo "Nota: soc200-ubuntu solo tiene IP privada; requiere la VPN WireGuard del lab conectada." >&2
+fi
 exec ssh -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile="${HOME}/.ssh/known_hosts_soc200" \
   "${user}@${ip}" "$@"

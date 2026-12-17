@@ -20,9 +20,10 @@ if [ "$(vm_power "$vm")" != "VM running" ]; then
   exit 1
 fi
 
-ip="$(vm_public_ip "$vm")"
+ip="$(vm_connect_ip "$vm")"
 user="${LAB_ADMIN_USER:-$("$TF" -chdir="$REPO_DIR/infra" output -raw admin_username 2>/dev/null || echo socadmin)}"
 echo "RDP -> $vm ($ip:3389) usuario $user"
+echo "Nota: las VMs Windows solo tienen IP privada; requiere la VPN WireGuard del lab conectada."
 if command -v xfreerdp >/dev/null 2>&1; then
   exec xfreerdp /v:"$ip" /u:"$user" /size:1600x900 /dynamic-resolution +clipboard /cert:ignore
 else

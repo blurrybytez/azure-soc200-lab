@@ -22,8 +22,8 @@ declare -A VM_RATE=(
 declare -A VM_ROLE=(
   ["soc200-siem"]="SIEM"
   ["soc200-dc"]="DC"
-  ["soc200-win"]="Windows endpoint"
-  ["soc200-ubuntu"]="Linux target"
+  ["soc200-win"]="Windows / IIS / Office"
+  ["soc200-ubuntu"]="Linux / Snort"
 )
 
 # Perfiles de sesión. Cada VM del lab usa 2 vCPU; el límite regional de Azure for
@@ -33,6 +33,7 @@ declare -A PROFILE=(
   ["dc"]="soc200-dc"
   ["win"]="soc200-siem soc200-dc soc200-win"
   ["linux"]="soc200-siem soc200-ubuntu"
+  ["mixed"]="soc200-siem soc200-win soc200-ubuntu"
   ["ubuntu"]="soc200-ubuntu"
 )
 
@@ -66,6 +67,13 @@ vm_public_ip() {
 
 vm_private_ip() {
   azq vm show -d -g "$LAB_RG" -n "$1" --query "privateIps" -o tsv 2>/dev/null || true
+}
+
+# IP para conectarse: pública si la VM la tiene (SIEM), privada si va por la VPN del lab.
+vm_connect_ip() {
+  local pub
+  pub="$(vm_public_ip "$1")"
+  if [ -n "$pub" ]; then echo "$pub"; else vm_private_ip "$1"; fi
 }
 
 sum_rates() {

@@ -9,14 +9,26 @@ packages:
   - git
   - python3
   - python3-pip
+  - python3-venv
   - unzip
   - tcpdump
   - net-tools
   - htop
   - ca-certificates
   - auditd
-  - nginx
+  - apache2
+  - php
+  - php-cli
+  - php-mysql
+  - php-xml
+  - php-curl
+  - php-gd
+  - php-mbstring
+  - php-zip
+  - libapache2-mod-php
+  - mariadb-server
 runcmd:
   - [ systemctl, enable, --now, auditd ]
-  - [ systemctl, enable, --now, nginx ]
-  - [ sh, -c, "echo 'SOC-200 lab - objetivo Linux (Ubuntu 22.04) con auditd y nginx.' > /etc/motd" ]
+  - [ systemctl, enable, --now, apache2 ]
+  - [ systemctl, enable, --now, mariadb ]
+  - [ sh, -c, "echo 'SOC-200 lab - objetivo Linux (Ubuntu 22.04): Apache/PHP/MariaDB, SSH, auditd, Snort3.' > /etc/motd" ]

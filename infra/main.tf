@@ -94,6 +94,18 @@ resource "azurerm_network_security_group" "siem" {
     source_address_prefix      = var.admin_ip_cidr
     destination_address_prefix = "*"
   }
+
+  security_rule {
+    name                       = "Allow-WireGuard-Admin"
+    priority                   = 130
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Udp"
+    source_port_range          = "*"
+    destination_port_range     = "51820"
+    source_address_prefix      = var.admin_ip_cidr
+    destination_address_prefix = "*"
+  }
 }
 
 resource "azurerm_network_security_group" "win" {
@@ -103,26 +115,38 @@ resource "azurerm_network_security_group" "win" {
   tags                = var.tags
 
   security_rule {
-    name                       = "Allow-RDP-Admin"
+    name                       = "Allow-RDP-VNet"
     priority                   = 100
     direction                  = "Inbound"
     access                     = "Allow"
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = "3389"
-    source_address_prefix      = var.admin_ip_cidr
+    source_address_prefix      = "VirtualNetwork"
     destination_address_prefix = "*"
   }
 
   security_rule {
-    name                       = "Allow-WinRM-Admin"
+    name                       = "Allow-WinRM-VNet"
     priority                   = 110
     direction                  = "Inbound"
     access                     = "Allow"
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = "5985-5986"
-    source_address_prefix      = var.admin_ip_cidr
+    source_address_prefix      = "VirtualNetwork"
+    destination_address_prefix = "*"
+  }
+
+  security_rule {
+    name                       = "Allow-HTTP-VNet"
+    priority                   = 120
+    direction                  = "Inbound"
+    access                     = "Allow"
+    protocol                   = "Tcp"
+    source_port_range          = "*"
+    destination_port_range     = "80"
+    source_address_prefix      = "VirtualNetwork"
     destination_address_prefix = "*"
   }
 }
@@ -134,26 +158,26 @@ resource "azurerm_network_security_group" "linux" {
   tags                = var.tags
 
   security_rule {
-    name                       = "Allow-SSH-Admin"
+    name                       = "Allow-SSH-VNet"
     priority                   = 100
     direction                  = "Inbound"
     access                     = "Allow"
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = "22"
-    source_address_prefix      = var.admin_ip_cidr
+    source_address_prefix      = "VirtualNetwork"
     destination_address_prefix = "*"
   }
 
   security_rule {
-    name                       = "Allow-HTTP-Admin"
+    name                       = "Allow-HTTP-VNet"
     priority                   = 110
     direction                  = "Inbound"
     access                     = "Allow"
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = "80-443"
-    source_address_prefix      = var.admin_ip_cidr
+    source_address_prefix      = "VirtualNetwork"
     destination_address_prefix = "*"
   }
 }
@@ -174,40 +198,11 @@ resource "azurerm_subnet_network_security_group_association" "linux" {
 }
 
 # ---------------------------------------------------------------------------
-# IPs públicas (necesarias para administrar desde el host local; el NSG limita
-# el origen a admin_ip_cidr). Las IPs privadas son estáticas.
+# IP pública: solo el SIEM la tiene. Ahí corre el servidor WireGuard del lab;
+# el resto de las VMs solo tiene IP privada y se accede por la VPN del lab.
 # ---------------------------------------------------------------------------
 resource "azurerm_public_ip" "siem" {
   name                = "pip-${var.prefix}-siem"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
-  allocation_method   = "Static"
-  sku                 = "Standard"
-  tags                = var.tags
-}
-
-resource "azurerm_public_ip" "dc" {
-  name                = "pip-${var.prefix}-dc"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
-  allocation_method   = "Static"
-  sku                 = "Standard"
-  tags                = var.tags
-}
-
-resource "azurerm_public_ip" "win" {
-  count               = var.deploy_windows_target ? 1 : 0
-  name                = "pip-${var.prefix}-win"
-  location            = azurerm_resource_group.lab.location
-  resource_group_name = azurerm_resource_group.lab.name
-  allocation_method   = "Static"
-  sku                 = "Standard"
-  tags                = var.tags
-}
-
-resource "azurerm_public_ip" "ubuntu" {
-  count               = var.deploy_linux_target ? 1 : 0
-  name                = "pip-${var.prefix}-ubuntu"
   location            = azurerm_resource_group.lab.location
   resource_group_name = azurerm_resource_group.lab.name
   allocation_method   = "Static"
@@ -246,7 +241,6 @@ resource "azurerm_network_interface" "dc" {
     subnet_id                     = azurerm_subnet.win.id
     private_ip_address_allocation = "Static"
     private_ip_address            = local.ips.dc
-    public_ip_address_id          = azurerm_public_ip.dc.id
   }
 }
 
@@ -264,7 +258,6 @@ resource "azurerm_network_interface" "win" {
     subnet_id                     = azurerm_subnet.win.id
     private_ip_address_allocation = "Static"
     private_ip_address            = local.ips.win
-    public_ip_address_id          = azurerm_public_ip.win[0].id
   }
 }
 
@@ -280,7 +273,6 @@ resource "azurerm_network_interface" "ubuntu" {
     subnet_id                     = azurerm_subnet.linux.id
     private_ip_address_allocation = "Static"
     private_ip_address            = local.ips.ubuntu
-    public_ip_address_id          = azurerm_public_ip.ubuntu[0].id
   }
 }
 
