@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Enciende un perfil de sesión del lab y muestra la tarifa estimada por hora.
-# Uso: ./scripts/lab-start.sh <siem|dc|win|linux|mixed|ubuntu>
+# Uso: ./scripts/lab-start.sh <siem|dc|win|linux|mixed>
 source "$(dirname "$0")/lib.sh"
 require_az_login
 
@@ -8,7 +8,7 @@ profile="${1:-}"
 if [ -z "$profile" ] || [ -z "${PROFILE[$profile]:-}" ]; then
   echo "Uso: $0 <perfil>" >&2
   echo "Perfiles disponibles:" >&2
-  for p in siem dc win linux mixed ubuntu; do
+  for p in siem dc win linux mixed; do
     printf "  %-7s -> %s\n" "$p" "${PROFILE[$p]}" >&2
   done
   exit 1

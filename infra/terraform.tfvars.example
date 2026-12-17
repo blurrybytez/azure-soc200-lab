@@ -1,14 +1,11 @@
 # Copiar a terraform.tfvars y completar. NO commitear terraform.tfvars ni *.tfstate.
-# La contraseña se recomienda pasarla por variable de entorno: export TF_VAR_admin_password='...'
+# La contrasena se recomienda pasarla por variable de entorno: export TF_VAR_admin_password='...'
 
-location          = "westus2"
+location          = "northcentralus"
 prefix            = "soc200"
 admin_username    = "socadmin"
-admin_ip_cidr     = "203.0.113.10/32" # tu IP pública actual + /32 (ver scripts/lab-status.sh / curl ifconfig.me)
-ssh_public_key_path = "~/.ssh/id_ed25519.pub"
-
-deploy_windows_target = true
-deploy_linux_target   = true
+admin_ip_cidr     = "203.0.113.10/32" # IP publica actual + /32 (ver scripts/lab-status.sh o curl -4 ifconfig.me)
+ssh_public_key_path = "~/.ssh/id_ed25519_soc200.pub"
 
 enable_auto_shutdown   = true
 auto_shutdown_time     = "2330"

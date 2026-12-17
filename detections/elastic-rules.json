@@ -1,0 +1,252 @@
+[
+  {
+    "rule_id": "soc200-iis-w3wp-cmd",
+    "name": "SOC200 - IIS w3wp spawning cmd.exe",
+    "description": "Regla de laboratorio SOC-200: event.code:1 and winlog.event_data.ParentImage:*w3wp.exe*",
+    "risk_score": 73,
+    "severity": "high",
+    "type": "query",
+    "query": "event.code:1 and winlog.event_data.ParentImage:*w3wp.exe*",
+    "language": "kuery",
+    "index": [
+      "soc200-windows*"
+    ],
+    "interval": "1m",
+    "from": "now-60m",
+    "enabled": true,
+    "tags": [
+      "SOC200",
+      "TA0003",
+      "T1505.003"
+    ]
+  },
+  {
+    "rule_id": "soc200-runkey-persistence",
+    "name": "SOC200 - Run key persistence",
+    "description": "Regla de laboratorio SOC-200: event.code:13 and winlog.event_data.TargetObject:*CurrentVersion*Run*",
+    "risk_score": 73,
+    "severity": "high",
+    "type": "query",
+    "query": "event.code:13 and winlog.event_data.TargetObject:*CurrentVersion*Run*",
+    "language": "kuery",
+    "index": [
+      "soc200-windows*"
+    ],
+    "interval": "1m",
+    "from": "now-60m",
+    "enabled": true,
+    "tags": [
+      "SOC200",
+      "TA0003",
+      "T1547.001"
+    ]
+  },
+  {
+    "rule_id": "soc200-powershell-encoded",
+    "name": "SOC200 - PowerShell encoded command",
+    "description": "Regla de laboratorio SOC-200: event.code:1 and winlog.event_data.CommandLine:*EncodedCommand*",
+    "risk_score": 73,
+    "severity": "high",
+    "type": "query",
+    "query": "event.code:1 and winlog.event_data.CommandLine:*EncodedCommand*",
+    "language": "kuery",
+    "index": [
+      "soc200-windows*"
+    ],
+    "interval": "1m",
+    "from": "now-60m",
+    "enabled": true,
+    "tags": [
+      "SOC200",
+      "TA0002",
+      "T1059.001"
+    ]
+  },
+  {
+    "rule_id": "soc200-schtask-created",
+    "name": "SOC200 - Scheduled task created",
+    "description": "Regla de laboratorio SOC-200: event.code:4698",
+    "risk_score": 47,
+    "severity": "medium",
+    "type": "query",
+    "query": "event.code:4698",
+    "language": "kuery",
+    "index": [
+      "soc200-windows*"
+    ],
+    "interval": "1m",
+    "from": "now-60m",
+    "enabled": true,
+    "tags": [
+      "SOC200",
+      "TA0003",
+      "T1053.005"
+    ]
+  },
+  {
+    "rule_id": "soc200-local-user-created",
+    "name": "SOC200 - Local user created",
+    "description": "Regla de laboratorio SOC-200: event.code:4720",
+    "risk_score": 47,
+    "severity": "medium",
+    "type": "query",
+    "query": "event.code:4720",
+    "language": "kuery",
+    "index": [
+      "soc200-windows*"
+    ],
+    "interval": "1m",
+    "from": "now-60m",
+    "enabled": true,
+    "tags": [
+      "SOC200",
+      "TA0003",
+      "T1136.001"
+    ]
+  },
+  {
+    "rule_id": "soc200-service-installed",
+    "name": "SOC200 - Service installed",
+    "description": "Regla de laboratorio SOC-200: event.code:7045",
+    "risk_score": 47,
+    "severity": "medium",
+    "type": "query",
+    "query": "event.code:7045",
+    "language": "kuery",
+    "index": [
+      "soc200-windows*"
+    ],
+    "interval": "1m",
+    "from": "now-60m",
+    "enabled": true,
+    "tags": [
+      "SOC200",
+      "TA0003",
+      "T1543.003"
+    ]
+  },
+  {
+    "rule_id": "soc200-kerberoast-ticket",
+    "name": "SOC200 - Kerberos service ticket requested for svc account",
+    "description": "Regla de laboratorio SOC-200: event.code:4769 and winlog.event_data.ServiceName:*svc_*",
+    "risk_score": 47,
+    "severity": "medium",
+    "type": "query",
+    "query": "event.code:4769 and winlog.event_data.ServiceName:*svc_*",
+    "language": "kuery",
+    "index": [
+      "soc200-windows*"
+    ],
+    "interval": "1m",
+    "from": "now-60m",
+    "enabled": true,
+    "tags": [
+      "SOC200",
+      "TA0006",
+      "T1558.003"
+    ]
+  },
+  {
+    "rule_id": "soc200-ad-group-change",
+    "name": "SOC200 - Member added to Tier1_Admins",
+    "description": "Regla de laboratorio SOC-200: event.code:4728 and winlog.event_data.TargetUserName:Tier1_Admins",
+    "risk_score": 73,
+    "severity": "high",
+    "type": "query",
+    "query": "event.code:4728 and winlog.event_data.TargetUserName:Tier1_Admins",
+    "language": "kuery",
+    "index": [
+      "soc200-windows*"
+    ],
+    "interval": "1m",
+    "from": "now-60m",
+    "enabled": true,
+    "tags": [
+      "SOC200",
+      "TA0003",
+      "T1098"
+    ]
+  },
+  {
+    "rule_id": "soc200-ssh-bruteforce",
+    "name": "SOC200 - SSH password brute force",
+    "description": "Regla de laboratorio SOC-200: log_source:linux-auth and message:\"Failed password\"",
+    "risk_score": 73,
+    "severity": "high",
+    "type": "query",
+    "query": "log_source:linux-auth and message:\"Failed password\"",
+    "language": "kuery",
+    "index": [
+      "soc200-linux*"
+    ],
+    "interval": "1m",
+    "from": "now-60m",
+    "enabled": true,
+    "tags": [
+      "SOC200",
+      "TA0006",
+      "T1110.001"
+    ]
+  },
+  {
+    "rule_id": "soc200-snort-sqli",
+    "name": "SOC200 - Snort SQLi UNION SELECT alert",
+    "description": "Regla de laboratorio SOC-200: log_source:snort and message:*UNION*",
+    "risk_score": 47,
+    "severity": "medium",
+    "type": "query",
+    "query": "log_source:snort and message:*UNION*",
+    "language": "kuery",
+    "index": [
+      "soc200-linux*"
+    ],
+    "interval": "1m",
+    "from": "now-60m",
+    "enabled": true,
+    "tags": [
+      "SOC200",
+      "TA1190"
+    ]
+  },
+  {
+    "rule_id": "soc200-web-cmd-injection",
+    "name": "SOC200 - Web command injection probe",
+    "description": "Regla de laboratorio SOC-200: log_source:apache-access and message:*ping.php*",
+    "risk_score": 47,
+    "severity": "medium",
+    "type": "query",
+    "query": "log_source:apache-access and message:*ping.php*",
+    "language": "kuery",
+    "index": [
+      "soc200-linux*"
+    ],
+    "interval": "1m",
+    "from": "now-60m",
+    "enabled": true,
+    "tags": [
+      "SOC200",
+      "TA1190"
+    ]
+  },
+  {
+    "rule_id": "soc200-audit-shadow-access",
+    "name": "SOC200 - Sensitive identity file access",
+    "description": "Regla de laboratorio SOC-200: log_source:auditd and message:*\"/etc/shadow\"*",
+    "risk_score": 47,
+    "severity": "medium",
+    "type": "query",
+    "query": "log_source:auditd and message:*\"/etc/shadow\"*",
+    "language": "kuery",
+    "index": [
+      "soc200-linux*"
+    ],
+    "interval": "1m",
+    "from": "now-60m",
+    "enabled": true,
+    "tags": [
+      "SOC200",
+      "TA0006",
+      "T1003.008"
+    ]
+  }
+]

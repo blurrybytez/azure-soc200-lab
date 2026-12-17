@@ -48,5 +48,5 @@ fi
 
 echo
 echo "Guardrails (spending limit, cuota, estado): ./scripts/lab-guardrails.sh"
-echo "Recordatorio: discos administrados (~\$16.80/mes con los 4 discos actuales) se cobran aunque las VMs estén apagadas."
+echo "Recordatorio: discos administrados (~\$14.40/mes con los 3 discos actuales) se cobran aunque las VMs estén apagadas."
 echo "Si vas a pausar el estudio más de 1 semana: CONFIRM=YES ./scripts/lab-destroy.sh y luego ./scripts/lab-apply.sh cuando retomes."

@@ -9,11 +9,27 @@ packages:
   - git
   - python3
   - python3-pip
+  - python3-venv
   - unzip
   - tcpdump
   - net-tools
   - htop
   - ca-certificates
   - gnupg
+  - auditd
+  - apache2
+  - php
+  - php-cli
+  - php-mysql
+  - php-xml
+  - php-curl
+  - php-gd
+  - php-mbstring
+  - php-zip
+  - libapache2-mod-php
+  - mariadb-server
 runcmd:
-  - [ sh, -c, "echo 'SOC-200 lab - SIEM (Ubuntu 22.04). Instalar Elastic Stack en la fase de laboratorio.' > /etc/motd" ]
+  - [ systemctl, enable, --now, auditd ]
+  - [ systemctl, enable, --now, apache2 ]
+  - [ systemctl, enable, --now, mariadb ]
+  - [ sh, -c, "echo 'SOC-200 lab - SIEM + objetivo Linux (Ubuntu 22.04): Elastic, Apache/PHP/MariaDB, SSH, auditd, Snort3.' > /etc/motd" ]

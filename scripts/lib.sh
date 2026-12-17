@@ -5,39 +5,36 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export LAB_RG="${LAB_RG:-rg-soc200-lab}"
-export LAB_LOCATION="${LAB_LOCATION:-westus2}"
+export LAB_LOCATION="${LAB_LOCATION:-northcentralus}"
 export LAB_MAX_VCPUS="${LAB_MAX_VCPUS:-6}"
 export TF="${TF:-$(command -v terraform || echo "$REPO_DIR/.bin/terraform")}"
 export ARM_SUBSCRIPTION_ID="${ARM_SUBSCRIPTION_ID:-$(az account show --query id -o tsv 2>/dev/null || true)}"
 
-# Tarifas de lista West US 2 en USD/hora (Azure Retail Prices API, 2026-12-17).
+# Tarifas de lista North Central US en USD/hora (Azure Retail Prices API, 2026-12-17).
 # Son una estimación para el guardrail de sesión; la facturación real manda.
 declare -A VM_RATE=(
-  ["soc200-siem"]="0.0672"
-  ["soc200-dc"]="0.0764"
-  ["soc200-win"]="0.0764"
-  ["soc200-ubuntu"]="0.0336"
+  ["soc200-siem"]="0.0752"
+  ["soc200-dc"]="0.0844"
+  ["soc200-win"]="0.0844"
 )
 
 declare -A VM_ROLE=(
-  ["soc200-siem"]="SIEM"
+  ["soc200-siem"]="SIEM + Linux target"
   ["soc200-dc"]="DC"
-  ["soc200-win"]="Windows / IIS / Office"
-  ["soc200-ubuntu"]="Linux / Snort"
+  ["soc200-win"]="Windows endpoint / IIS"
 )
 
 # Perfiles de sesión. Cada VM del lab usa 2 vCPU; el límite regional de Azure for
 # Students es 6 vCPU, así que nunca puede haber más de 3 VMs encendidas a la vez.
 declare -A PROFILE=(
   ["siem"]="soc200-siem"
+  ["linux"]="soc200-siem"
   ["dc"]="soc200-dc"
+  ["mixed"]="soc200-siem soc200-win"
   ["win"]="soc200-siem soc200-dc soc200-win"
-  ["linux"]="soc200-siem soc200-ubuntu"
-  ["mixed"]="soc200-siem soc200-win soc200-ubuntu"
-  ["ubuntu"]="soc200-ubuntu"
 )
 
-azq() { az --only-show-errors "$@"; }
+azq() { az "$@" --only-show-errors; }
 
 require_az_login() {
   if ! az account show >/dev/null 2>&1; then
