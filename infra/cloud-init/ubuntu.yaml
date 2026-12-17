@@ -1,0 +1,22 @@
+#cloud-config
+hostname: soc200-ubuntu
+preserve_hostname: false
+timezone: America/Lima
+package_update: true
+packages:
+  - curl
+  - jq
+  - git
+  - python3
+  - python3-pip
+  - unzip
+  - tcpdump
+  - net-tools
+  - htop
+  - ca-certificates
+  - auditd
+  - nginx
+runcmd:
+  - [ systemctl, enable, --now, auditd ]
+  - [ systemctl, enable, --now, nginx ]
+  - [ sh, -c, "echo 'SOC-200 lab - objetivo Linux (Ubuntu 22.04) con auditd y nginx.' > /etc/motd" ]
